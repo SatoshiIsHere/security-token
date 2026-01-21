@@ -7,6 +7,7 @@ use spl_tlv_account_resolution::{
 };
 use crate::state::SecurityTokenConfig;
 use compliance::state::{ComplianceConfig, HolderRecord};
+use identity_registry::state::{IdentityRegistry, Identity, Claim};
 
 mod transfer_hook_accounts {
     pub const MINT: u8 = 1;
@@ -14,6 +15,9 @@ mod transfer_hook_accounts {
     pub const OWNER: u8 = 3;
     pub const COMPLIANCE_PROGRAM: u8 = 6;
     pub const COMPLIANCE_CONFIG: u8 = 7;
+    pub const IDENTITY_REGISTRY_PROGRAM: u8 = 10;
+    pub const IDENTITY_REGISTRY: u8 = 11;
+    pub const SENDER_IDENTITY: u8 = 12;
 
     pub mod token_account_data {
         pub const OWNER_OFFSET: u8 = 32;
@@ -58,6 +62,7 @@ pub fn initialize_security_token(ctx: Context<InitializeSecurityToken>) -> Resul
     config.mint = ctx.accounts.mint.key();
     config.total_supply = 0;
     config.is_controllable = true;
+    config.admin_roles = Vec::new();
     config.bump = ctx.bumps.token_config;
 
     Ok(())
@@ -136,6 +141,74 @@ pub fn initialize_extra_account_meta_list(ctx: Context<InitializeExtraAccountMet
                     account_index: DESTINATION,
                     data_index: token_account_data::OWNER_OFFSET,
                     length: token_account_data::PUBKEY_LEN,
+                },
+            ],
+            false,
+            false,
+        )?,
+        ExtraAccountMeta::new_with_pubkey(&identity_registry::ID, false, false)?,
+        ExtraAccountMeta::new_external_pda_with_seeds(
+            IDENTITY_REGISTRY_PROGRAM,
+            &[
+                Seed::Literal {
+                    bytes: IdentityRegistry::SEED_PREFIX.to_vec(),
+                },
+                Seed::AccountKey { index: MINT },
+            ],
+            false,
+            false,
+        )?,
+        ExtraAccountMeta::new_external_pda_with_seeds(
+            IDENTITY_REGISTRY_PROGRAM,
+            &[
+                Seed::Literal {
+                    bytes: Identity::SEED_PREFIX.to_vec(),
+                },
+                Seed::AccountKey { index: IDENTITY_REGISTRY },
+                Seed::AccountKey { index: OWNER },
+            ],
+            false,
+            false,
+        )?,
+        ExtraAccountMeta::new_external_pda_with_seeds(
+            IDENTITY_REGISTRY_PROGRAM,
+            &[
+                Seed::Literal {
+                    bytes: Claim::SEED_PREFIX.to_vec(),
+                },
+                Seed::AccountKey { index: SENDER_IDENTITY },
+                Seed::Literal {
+                    bytes: 1u32.to_le_bytes().to_vec(),
+                },
+            ],
+            false,
+            false,
+        )?,
+        ExtraAccountMeta::new_external_pda_with_seeds(
+            IDENTITY_REGISTRY_PROGRAM,
+            &[
+                Seed::Literal {
+                    bytes: Identity::SEED_PREFIX.to_vec(),
+                },
+                Seed::AccountKey { index: IDENTITY_REGISTRY },
+                Seed::AccountData {
+                    account_index: DESTINATION,
+                    data_index: token_account_data::OWNER_OFFSET,
+                    length: token_account_data::PUBKEY_LEN,
+                },
+            ],
+            false,
+            false,
+        )?,
+        ExtraAccountMeta::new_external_pda_with_seeds(
+            IDENTITY_REGISTRY_PROGRAM,
+            &[
+                Seed::Literal {
+                    bytes: Claim::SEED_PREFIX.to_vec(),
+                },
+                Seed::AccountKey { index: 14 },
+                Seed::Literal {
+                    bytes: 1u32.to_le_bytes().to_vec(),
                 },
             ],
             false,

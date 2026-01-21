@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
 
 pub mod error;
+pub mod events;
 pub mod instructions;
 pub mod state;
 
@@ -97,5 +98,75 @@ pub mod security_token {
 
     pub fn freeze_token_account(ctx: Context<FreezeTokenAccount>) -> Result<()> {
         instructions::freeze_token_account(ctx)
+    }
+
+    pub fn add_admin(
+        ctx: Context<ManageAdmin>,
+        admin_wallet: Pubkey,
+        permissions: u64,
+    ) -> Result<()> {
+        instructions::add_admin(ctx, admin_wallet, permissions)
+    }
+
+    pub fn remove_admin(ctx: Context<ManageAdmin>, admin_wallet: Pubkey) -> Result<()> {
+        instructions::remove_admin(ctx, admin_wallet)
+    }
+
+    pub fn update_admin_permissions(
+        ctx: Context<ManageAdmin>,
+        admin_wallet: Pubkey,
+        new_permissions: u64,
+    ) -> Result<()> {
+        instructions::update_admin_permissions(ctx, admin_wallet, new_permissions)
+    }
+
+    pub fn initialize_multisig(
+        ctx: Context<InitializeMultiSig>,
+        signers: Vec<Pubkey>,
+        threshold: u8,
+    ) -> Result<()> {
+        instructions::initialize_multisig(ctx, signers, threshold)
+    }
+
+    pub fn add_multisig_signer(
+        ctx: Context<ManageMultiSig>,
+        new_signer: Pubkey,
+    ) -> Result<()> {
+        instructions::add_multisig_signer(ctx, new_signer)
+    }
+
+    pub fn remove_multisig_signer(
+        ctx: Context<ManageMultiSig>,
+        signer_to_remove: Pubkey,
+    ) -> Result<()> {
+        instructions::remove_multisig_signer(ctx, signer_to_remove)
+    }
+
+    pub fn update_multisig_threshold(
+        ctx: Context<ManageMultiSig>,
+        new_threshold: u8,
+    ) -> Result<()> {
+        instructions::update_multisig_threshold(ctx, new_threshold)
+    }
+
+    pub fn propose_operation(
+        ctx: Context<ProposeOperation>,
+        operation_type: u8,
+        timelock_seconds: i64,
+        amount: u64,
+    ) -> Result<()> {
+        instructions::propose_operation(ctx, operation_type, timelock_seconds, amount)
+    }
+
+    pub fn approve_operation(ctx: Context<ApproveOperation>) -> Result<()> {
+        instructions::approve_operation(ctx)
+    }
+
+    pub fn execute_operation(ctx: Context<ExecuteOperation>) -> Result<()> {
+        instructions::execute_operation(ctx)
+    }
+
+    pub fn cancel_operation(ctx: Context<CancelOperation>) -> Result<()> {
+        instructions::cancel_operation(ctx)
     }
 }

@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use crate::state::{IdentityRegistry, Identity, InvestorType};
+use crate::state::{IdentityRegistry, Identity};
 use crate::error::IdentityRegistryError;
 
 #[derive(Accounts)]
@@ -32,7 +32,8 @@ pub struct RegisterIdentity<'info> {
 
 pub fn register_identity(
     ctx: Context<RegisterIdentity>,
-    investor_type: InvestorType,
+    investor_class: u8,
+    jurisdiction: u16,
 ) -> Result<()> {
     let registry = &mut ctx.accounts.registry;
     registry.identity_count = registry.identity_count.checked_add(1).unwrap();
@@ -40,7 +41,8 @@ pub fn register_identity(
     let identity = &mut ctx.accounts.identity;
     identity.registry = registry.key();
     identity.wallet = ctx.accounts.wallet.key();
-    identity.investor_type = investor_type;
+    identity.investor_class = investor_class;
+    identity.jurisdiction = jurisdiction;
     identity.is_verified = false;
     identity.created_at = Clock::get()?.unix_timestamp;
     identity.bump = ctx.bumps.identity;
@@ -98,7 +100,12 @@ pub struct UpdateIdentity<'info> {
     pub identity: Account<'info, Identity>,
 }
 
-pub fn update_investor_type(ctx: Context<UpdateIdentity>, investor_type: InvestorType) -> Result<()> {
-    ctx.accounts.identity.investor_type = investor_type;
+pub fn update_investor_class(
+    ctx: Context<UpdateIdentity>,
+    investor_class: u8,
+    jurisdiction: u16,
+) -> Result<()> {
+    ctx.accounts.identity.investor_class = investor_class;
+    ctx.accounts.identity.jurisdiction = jurisdiction;
     Ok(())
 }

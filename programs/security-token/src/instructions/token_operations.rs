@@ -1,9 +1,10 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface, MintTo, Burn, TransferChecked, ThawAccount};
 use anchor_spl::token_2022;
-use crate::state::SecurityTokenConfig;
+use crate::state::{SecurityTokenConfig, AdminRole, permissions};
 use crate::error::StoError;
-use identity_registry::state::{IdentityRegistry, Identity, Claim, InvestorType};
+use crate::events::*;
+use identity_registry::state::{IdentityRegistry, Identity, Claim};
 use compliance::state::{ComplianceConfig, HolderRecord};
 
 #[derive(Accounts)]
@@ -13,7 +14,6 @@ pub struct MintSecurityToken<'info> {
 
     #[account(
         mut,
-        has_one = authority @ StoError::Unauthorized,
         seeds = [SecurityTokenConfig::SEED_PREFIX, mint.key().as_ref()],
         bump = token_config.bump
     )]
@@ -38,6 +38,12 @@ pub struct MintSecurityToken<'info> {
 
 pub fn mint_security_token(ctx: Context<MintSecurityToken>, amount: u64) -> Result<()> {
     let config = &mut ctx.accounts.token_config;
+
+    require!(
+        config.has_permission(&ctx.accounts.authority.key(), permissions::MINT),
+        StoError::MissingPermission
+    );
+
     config.total_supply = config
         .total_supply
         .checked_add(amount)
@@ -62,6 +68,14 @@ pub fn mint_security_token(ctx: Context<MintSecurityToken>, amount: u64) -> Resu
         ),
         amount,
     )?;
+
+    emit!(TokenMinted {
+        mint: ctx.accounts.mint.key(),
+        destination: ctx.accounts.destination.key(),
+        amount,
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
 
     Ok(())
 }
@@ -114,6 +128,14 @@ pub fn burn_security_token(ctx: Context<BurnSecurityToken>, amount: u64) -> Resu
         amount,
     )?;
 
+    emit!(TokenBurned {
+        mint: ctx.accounts.mint.key(),
+        source: ctx.accounts.source.key(),
+        amount,
+        burner: ctx.accounts.holder.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
+
     Ok(())
 }
 
@@ -123,7 +145,6 @@ pub struct ForcedTransfer<'info> {
     pub authority: Signer<'info>,
 
     #[account(
-        has_one = authority @ StoError::Unauthorized,
         constraint = token_config.is_controllable @ StoError::TokenNotControllable,
         seeds = [SecurityTokenConfig::SEED_PREFIX, mint.key().as_ref()],
         bump = token_config.bump
@@ -169,6 +190,11 @@ pub struct ForcedTransfer<'info> {
 }
 
 pub fn forced_transfer(ctx: Context<ForcedTransfer>, amount: u64) -> Result<()> {
+    require!(
+        ctx.accounts.token_config.has_permission(&ctx.accounts.authority.key(), permissions::FORCED_TRANSFER),
+        StoError::MissingPermission
+    );
+
     let mint_key = ctx.accounts.mint.key();
     let signer_seeds: &[&[&[u8]]] = &[&[
         SecurityTokenConfig::SEED_PREFIX,
@@ -191,6 +217,15 @@ pub fn forced_transfer(ctx: Context<ForcedTransfer>, amount: u64) -> Result<()> 
         ctx.accounts.mint.decimals,
     )?;
 
+    emit!(ForcedTransferExecuted {
+        mint: ctx.accounts.mint.key(),
+        source: ctx.accounts.source.key(),
+        destination: ctx.accounts.destination.key(),
+        amount,
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
+
     Ok(())
 }
 
@@ -201,7 +236,6 @@ pub struct ForcedBurn<'info> {
 
     #[account(
         mut,
-        has_one = authority @ StoError::Unauthorized,
         constraint = token_config.is_controllable @ StoError::TokenNotControllable,
         seeds = [SecurityTokenConfig::SEED_PREFIX, mint.key().as_ref()],
         bump = token_config.bump
@@ -225,6 +259,11 @@ pub struct ForcedBurn<'info> {
 }
 
 pub fn forced_burn(ctx: Context<ForcedBurn>, amount: u64) -> Result<()> {
+    require!(
+        ctx.accounts.token_config.has_permission(&ctx.accounts.authority.key(), permissions::BURN),
+        StoError::MissingPermission
+    );
+
     let config = &mut ctx.accounts.token_config;
     config.total_supply = config
         .total_supply
@@ -251,6 +290,14 @@ pub fn forced_burn(ctx: Context<ForcedBurn>, amount: u64) -> Result<()> {
         amount,
     )?;
 
+    emit!(ForcedBurnExecuted {
+        mint: ctx.accounts.mint.key(),
+        source: ctx.accounts.source.key(),
+        amount,
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
+
     Ok(())
 }
 
@@ -260,7 +307,6 @@ pub struct RecoveryAddress<'info> {
     pub authority: Signer<'info>,
 
     #[account(
-        has_one = authority @ StoError::Unauthorized,
         constraint = token_config.is_controllable @ StoError::TokenNotControllable,
         seeds = [SecurityTokenConfig::SEED_PREFIX, mint.key().as_ref()],
         bump = token_config.bump
@@ -307,6 +353,11 @@ pub struct RecoveryAddress<'info> {
 }
 
 pub fn recovery_address(ctx: Context<RecoveryAddress>) -> Result<()> {
+    require!(
+        ctx.accounts.token_config.has_permission(&ctx.accounts.authority.key(), permissions::RECOVERY),
+        StoError::MissingPermission
+    );
+
     let amount = ctx.accounts.lost_wallet_token_account.amount;
 
     if amount == 0 {
@@ -346,6 +397,15 @@ pub fn recovery_address(ctx: Context<RecoveryAddress>) -> Result<()> {
         amount,
     )?;
 
+    emit!(RecoveryExecuted {
+        mint: ctx.accounts.mint.key(),
+        lost_wallet: ctx.accounts.lost_wallet_token_account.owner,
+        new_wallet: ctx.accounts.new_wallet_token_account.owner,
+        amount,
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
+
     Ok(())
 }
 
@@ -355,7 +415,6 @@ pub struct ThawTokenAccount<'info> {
     pub authority: Signer<'info>,
 
     #[account(
-        has_one = authority @ StoError::Unauthorized,
         seeds = [SecurityTokenConfig::SEED_PREFIX, mint.key().as_ref()],
         bump = token_config.bump
     )]
@@ -417,6 +476,11 @@ pub struct ThawTokenAccount<'info> {
 }
 
 pub fn thaw_token_account(ctx: Context<ThawTokenAccount>) -> Result<()> {
+    require!(
+        ctx.accounts.token_config.has_permission(&ctx.accounts.authority.key(), permissions::THAW),
+        StoError::MissingPermission
+    );
+
     let claim = &ctx.accounts.claim;
     let compliance_config = &ctx.accounts.compliance_config;
     let identity = &ctx.accounts.identity;
@@ -426,12 +490,15 @@ pub fn thaw_token_account(ctx: Context<ThawTokenAccount>) -> Result<()> {
         require!(claim.valid_until > now, StoError::ClaimExpired);
     }
 
-    if compliance_config.require_accredited_only {
-        require!(
-            !matches!(identity.investor_type, InvestorType::NonAccredited),
-            StoError::AccreditedOnly
-        );
-    }
+    require!(
+        identity.investor_class >= compliance_config.min_investor_class,
+        StoError::InsufficientInvestorClass
+    );
+
+    require!(
+        compliance_config.is_jurisdiction_allowed(identity.jurisdiction),
+        StoError::JurisdictionNotAllowed
+    );
 
     let mint_key = ctx.accounts.mint.key();
     let signer_seeds: &[&[&[u8]]] = &[&[
@@ -452,6 +519,13 @@ pub fn thaw_token_account(ctx: Context<ThawTokenAccount>) -> Result<()> {
         ),
     )?;
 
+    emit!(TokenAccountThawed {
+        mint: ctx.accounts.mint.key(),
+        token_account: ctx.accounts.token_account.key(),
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
+
     Ok(())
 }
 
@@ -461,7 +535,6 @@ pub struct FreezeTokenAccount<'info> {
     pub authority: Signer<'info>,
 
     #[account(
-        has_one = authority @ StoError::Unauthorized,
         seeds = [SecurityTokenConfig::SEED_PREFIX, mint.key().as_ref()],
         bump = token_config.bump
     )]
@@ -483,6 +556,11 @@ pub struct FreezeTokenAccount<'info> {
 }
 
 pub fn freeze_token_account(ctx: Context<FreezeTokenAccount>) -> Result<()> {
+    require!(
+        ctx.accounts.token_config.has_permission(&ctx.accounts.authority.key(), permissions::FREEZE),
+        StoError::MissingPermission
+    );
+
     let mint_key = ctx.accounts.mint.key();
     let signer_seeds: &[&[&[u8]]] = &[&[
         SecurityTokenConfig::SEED_PREFIX,
@@ -501,6 +579,123 @@ pub fn freeze_token_account(ctx: Context<FreezeTokenAccount>) -> Result<()> {
             signer_seeds,
         ),
     )?;
+
+    emit!(TokenAccountFrozen {
+        mint: ctx.accounts.mint.key(),
+        token_account: ctx.accounts.token_account.key(),
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
+
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct ManageAdmin<'info> {
+    #[account(mut)]
+    pub authority: Signer<'info>,
+
+    #[account(
+        mut,
+        seeds = [SecurityTokenConfig::SEED_PREFIX, mint.key().as_ref()],
+        bump = token_config.bump
+    )]
+    pub token_config: Account<'info, SecurityTokenConfig>,
+
+    pub mint: InterfaceAccount<'info, Mint>,
+}
+
+pub fn add_admin(ctx: Context<ManageAdmin>, admin_wallet: Pubkey, admin_permissions: u64) -> Result<()> {
+    let config = &mut ctx.accounts.token_config;
+
+    require!(
+        config.has_permission(&ctx.accounts.authority.key(), permissions::MANAGE_ADMINS),
+        StoError::MissingPermission
+    );
+
+    require!(config.admin_roles.len() < 10, StoError::MaxAdminRolesReached);
+
+    for admin in &config.admin_roles {
+        if admin.wallet == admin_wallet {
+            return Err(StoError::MaxAdminRolesReached.into());
+        }
+    }
+
+    config.admin_roles.push(AdminRole {
+        wallet: admin_wallet,
+        permissions: admin_permissions,
+        active: true,
+    });
+
+    emit!(AdminAdded {
+        token_config: ctx.accounts.token_config.key(),
+        admin: admin_wallet,
+        permissions: admin_permissions,
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
+
+    Ok(())
+}
+
+pub fn remove_admin(ctx: Context<ManageAdmin>, admin_wallet: Pubkey) -> Result<()> {
+    let config = &mut ctx.accounts.token_config;
+
+    require!(
+        config.has_permission(&ctx.accounts.authority.key(), permissions::MANAGE_ADMINS),
+        StoError::MissingPermission
+    );
+
+    let mut found = false;
+    for admin in &mut config.admin_roles {
+        if admin.wallet == admin_wallet {
+            admin.active = false;
+            found = true;
+            break;
+        }
+    }
+
+    require!(found, StoError::AdminRoleNotFound);
+
+    emit!(AdminRemoved {
+        token_config: ctx.accounts.token_config.key(),
+        admin: admin_wallet,
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
+
+    Ok(())
+}
+
+pub fn update_admin_permissions(ctx: Context<ManageAdmin>, admin_wallet: Pubkey, new_permissions: u64) -> Result<()> {
+    let config = &mut ctx.accounts.token_config;
+
+    require!(
+        config.has_permission(&ctx.accounts.authority.key(), permissions::MANAGE_ADMINS),
+        StoError::MissingPermission
+    );
+
+    let mut found = false;
+    let mut old_permissions = 0u64;
+    for admin in &mut config.admin_roles {
+        if admin.wallet == admin_wallet && admin.active {
+            old_permissions = admin.permissions;
+            admin.permissions = new_permissions;
+            found = true;
+            break;
+        }
+    }
+
+    require!(found, StoError::AdminRoleNotFound);
+
+    emit!(AdminPermissionsUpdated {
+        token_config: ctx.accounts.token_config.key(),
+        admin: admin_wallet,
+        old_permissions,
+        new_permissions,
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
 
     Ok(())
 }

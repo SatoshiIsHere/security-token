@@ -32,6 +32,57 @@ pub enum StoError {
     #[msg("Holder not registered")]
     HolderNotRegistered,
 
-    #[msg("Accredited investors only")]
-    AccreditedOnly,
+    #[msg("Insufficient investor class")]
+    InsufficientInvestorClass,
+
+    #[msg("Jurisdiction not allowed")]
+    JurisdictionNotAllowed,
+
+    #[msg("Missing permission")]
+    MissingPermission,
+
+    #[msg("Max admin roles reached")]
+    MaxAdminRolesReached,
+
+    #[msg("Admin role not found")]
+    AdminRoleNotFound,
+
+    #[msg("Invalid threshold")]
+    InvalidThreshold,
+
+    #[msg("Max signers reached")]
+    MaxSignersReached,
+
+    #[msg("Signer not found")]
+    SignerNotFound,
+
+    #[msg("Signer already exists")]
+    SignerAlreadyExists,
+
+    #[msg("Already approved")]
+    AlreadyApproved,
+
+    #[msg("Operation already executed")]
+    OperationAlreadyExecuted,
+
+    #[msg("Operation cancelled")]
+    OperationCancelled,
+
+    #[msg("Timelock not expired")]
+    TimelockNotExpired,
+
+    #[msg("Threshold not met")]
+    ThresholdNotMet,
+
+    #[msg("Invalid operation type")]
+    InvalidOperationType,
+
+    #[msg("Not a signer")]
+    NotASigner,
+
+    #[msg("Missing required claim")]
+    MissingRequiredClaim,
+
+    #[msg("Invalid token config")]
+    InvalidTokenConfig,
 }

@@ -161,7 +161,7 @@ describe("identity-registry", () => {
   describe("register_identity", () => {
     it("should register investor identity", async () => {
       await program.methods
-        .registerIdentity({ accredited: {} })
+        .registerIdentity(1, 840)
         .accounts({
           authority: authority.publicKey,
           registry: registryPda,
@@ -186,7 +186,7 @@ describe("identity-registry", () => {
 
       try {
         await program.methods
-          .registerIdentity({ accredited: {} })
+          .registerIdentity(1, 840)
           .accounts({
             authority: authority.publicKey,
             registry: registryPda,
@@ -315,14 +315,14 @@ describe("identity-registry", () => {
       expect(registry.requiredClaimTopics).to.not.include(ACCREDITED_INVESTOR_TOPIC);
     });
 
-    it("should update investor type", async () => {
-      // First verify current investor type is accredited
+    it("should update investor class", async () => {
+      // First verify current investor class is accredited (1)
       let identity = await program.account.identity.fetch(identityPda);
-      expect(identity.investorType).to.deep.equal({ accredited: {} });
+      expect(identity.investorClass).to.equal(1);
 
-      // Update to nonAccredited investor type
+      // Update to retail investor class (0)
       await program.methods
-        .updateInvestorType({ nonAccredited: {} })
+        .updateInvestorClass(0, 840)
         .accounts({
           authority: authority.publicKey,
           registry: registryPda,
@@ -331,11 +331,11 @@ describe("identity-registry", () => {
         .rpc();
 
       identity = await program.account.identity.fetch(identityPda);
-      expect(identity.investorType).to.deep.equal({ nonAccredited: {} });
+      expect(identity.investorClass).to.equal(0);
 
-      // Update to qualifiedPurchaser
+      // Update to qualified purchaser (2)
       await program.methods
-        .updateInvestorType({ qualifiedPurchaser: {} })
+        .updateInvestorClass(2, 840)
         .accounts({
           authority: authority.publicKey,
           registry: registryPda,
@@ -344,7 +344,7 @@ describe("identity-registry", () => {
         .rpc();
 
       identity = await program.account.identity.fetch(identityPda);
-      expect(identity.investorType).to.deep.equal({ qualifiedPurchaser: {} });
+      expect(identity.investorClass).to.equal(2);
     });
   });
 
@@ -358,7 +358,7 @@ describe("identity-registry", () => {
       );
 
       await program.methods
-        .registerIdentity({ accredited: {} })
+        .registerIdentity(1, 840)
         .accounts({
           authority: authority.publicKey,
           registry: registryPda,
@@ -493,7 +493,7 @@ describe("identity-registry", () => {
       );
 
       await program.methods
-        .registerIdentity({ accredited: {} })
+        .registerIdentity(1, 840)
         .accounts({
           authority: authority.publicKey,
           registry: registryPda,

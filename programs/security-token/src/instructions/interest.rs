@@ -3,6 +3,7 @@ use anchor_spl::token_interface::{Mint, TokenInterface};
 use spl_token_2022::extension::interest_bearing_mint::instruction::update_rate;
 use crate::state::SecurityTokenConfig;
 use crate::error::StoError;
+use crate::events::InterestRateUpdated;
 
 #[derive(Accounts)]
 pub struct UpdateInterestRate<'info> {
@@ -49,6 +50,14 @@ pub fn update_interest_rate(ctx: Context<UpdateInterestRate>, new_rate: i16) -> 
         ],
         signer_seeds,
     )?;
+
+    emit!(InterestRateUpdated {
+        mint: ctx.accounts.mint.key(),
+        old_rate: 0,
+        new_rate,
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
 
     Ok(())
 }

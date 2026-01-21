@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
 use crate::state::{SecurityTokenConfig, Document};
 use crate::error::StoError;
+use crate::events::{DocumentAdded, DocumentRemoved};
 
 #[derive(Accounts)]
 #[instruction(name: [u8; 32])]
@@ -34,12 +35,23 @@ pub fn add_document(
     document_hash: [u8; 32],
 ) -> Result<()> {
     let document = &mut ctx.accounts.document;
+    let now = Clock::get()?.unix_timestamp;
+
     document.token_config = ctx.accounts.token_config.key();
     document.name = name;
-    document.uri = uri;
+    document.uri = uri.clone();
     document.document_hash = document_hash;
-    document.updated_at = Clock::get()?.unix_timestamp;
+    document.updated_at = now;
     document.bump = ctx.bumps.document;
+
+    emit!(DocumentAdded {
+        token_config: ctx.accounts.token_config.key(),
+        name,
+        uri,
+        document_hash,
+        authority: ctx.accounts.authority.key(),
+        timestamp: now,
+    });
 
     Ok(())
 }
@@ -66,6 +78,13 @@ pub struct RemoveDocument<'info> {
     pub document: Account<'info, Document>,
 }
 
-pub fn remove_document(_ctx: Context<RemoveDocument>) -> Result<()> {
+pub fn remove_document(ctx: Context<RemoveDocument>) -> Result<()> {
+    emit!(DocumentRemoved {
+        token_config: ctx.accounts.token_config.key(),
+        name: ctx.accounts.document.name,
+        authority: ctx.accounts.authority.key(),
+        timestamp: Clock::get()?.unix_timestamp,
+    });
+
     Ok(())
 }

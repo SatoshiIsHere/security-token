@@ -5,7 +5,6 @@ pub mod instructions;
 pub mod state;
 
 use instructions::*;
-use state::InvestorType;
 
 declare_id!("3NFqC9EwARg9DkXQwkhsRcztpsxCgNAAGCpDTNgUsUjH");
 
@@ -34,20 +33,22 @@ pub mod identity_registry {
 
     pub fn register_identity(
         ctx: Context<RegisterIdentity>,
-        investor_type: InvestorType,
+        investor_class: u8,
+        jurisdiction: u16,
     ) -> Result<()> {
-        instructions::register_identity(ctx, investor_type)
+        instructions::register_identity(ctx, investor_class, jurisdiction)
     }
 
     pub fn remove_identity(ctx: Context<RemoveIdentity>) -> Result<()> {
         instructions::remove_identity(ctx)
     }
 
-    pub fn update_investor_type(
+    pub fn update_investor_class(
         ctx: Context<UpdateIdentity>,
-        investor_type: InvestorType,
+        investor_class: u8,
+        jurisdiction: u16,
     ) -> Result<()> {
-        instructions::update_investor_type(ctx, investor_type)
+        instructions::update_investor_class(ctx, investor_class, jurisdiction)
     }
 
     pub fn add_claim(

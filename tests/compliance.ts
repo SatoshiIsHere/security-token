@@ -35,7 +35,8 @@ describe("compliance", () => {
         .initializeCompliance(
           100,
           new anchor.BN(0),
-          false
+          0,
+          []
         )
         .accounts({
           authority: authority.publicKey,
@@ -48,7 +49,7 @@ describe("compliance", () => {
       const config = await program.account.complianceConfig.fetch(complianceConfigPda);
       expect(config.authority.toString()).to.equal(authority.publicKey.toString());
       expect(config.maxInvestors).to.equal(100);
-      expect(config.requireAccreditedOnly).to.be.false;
+      expect(config.minInvestorClass).to.equal(0);
       expect(config.paused).to.be.false;
     });
   });
@@ -133,7 +134,7 @@ describe("compliance", () => {
 
       // Initialize with max_investors = 1
       await program.methods
-        .initializeCompliance(1, new anchor.BN(0), false)
+        .initializeCompliance(1, new anchor.BN(0), 0, [])
         .accounts({
           authority: authority.publicKey,
           tokenMint: limitedMint.publicKey,

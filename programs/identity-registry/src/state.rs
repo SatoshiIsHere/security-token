@@ -1,14 +1,5 @@
 use anchor_lang::prelude::*;
 
-#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Default)]
-pub enum InvestorType {
-    #[default]
-    NonAccredited,
-    Accredited,
-    VerifiedAccredited,
-    QualifiedPurchaser,
-}
-
 #[account]
 #[derive(InitSpace)]
 pub struct IdentityRegistry {
@@ -35,7 +26,8 @@ pub struct TrustedIssuer {
 pub struct Identity {
     pub registry: Pubkey,
     pub wallet: Pubkey,
-    pub investor_type: InvestorType,
+    pub investor_class: u8,
+    pub jurisdiction: u16,
     pub is_verified: bool,
     pub created_at: i64,
     pub bump: u8,

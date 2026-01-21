@@ -25,7 +25,8 @@ pub fn initialize_compliance(
     ctx: Context<InitializeCompliance>,
     max_investors: u32,
     lock_up_period: i64,
-    require_accredited_only: bool,
+    min_investor_class: u8,
+    allowed_jurisdictions: Vec<u16>,
 ) -> Result<()> {
     let config = &mut ctx.accounts.compliance_config;
     config.authority = ctx.accounts.authority.key();
@@ -33,7 +34,8 @@ pub fn initialize_compliance(
     config.max_investors = max_investors;
     config.current_investors = 0;
     config.lock_up_period = lock_up_period;
-    config.require_accredited_only = require_accredited_only;
+    config.min_investor_class = min_investor_class;
+    config.allowed_jurisdictions = allowed_jurisdictions;
     config.paused = false;
     config.bump = ctx.bumps.compliance_config;
 

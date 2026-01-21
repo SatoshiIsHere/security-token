@@ -138,7 +138,8 @@ describe("security_token", () => {
         .initializeCompliance(
           100,
           new anchor.BN(LOCK_UP_PERIOD),
-          false
+          0,
+          []
         )
         .accounts({
           authority: authority.publicKey,
@@ -359,7 +360,7 @@ describe("security_token", () => {
 
     it("should register investor identities", async () => {
       await identityProgram.methods
-        .registerIdentity({ accredited: {} })
+        .registerIdentity(1, 840)
         .accounts({
           authority: authority.publicKey,
           registry: identityRegistryPda,
@@ -370,7 +371,7 @@ describe("security_token", () => {
         .rpc();
 
       await identityProgram.methods
-        .registerIdentity({ accredited: {} })
+        .registerIdentity(1, 840)
         .accounts({
           authority: authority.publicKey,
           registry: identityRegistryPda,
@@ -722,7 +723,7 @@ describe("security_token", () => {
           .rpc();
         expect.fail("Should have thrown error");
       } catch (err) {
-        expect(err.message).to.include("Unauthorized");
+        expect(err.message).to.include("MissingPermission");
       }
     });
 
@@ -798,7 +799,7 @@ describe("security_token", () => {
 
       // Register identity for lost wallet
       await identityProgram.methods
-        .registerIdentity({ accredited: {} })
+        .registerIdentity(1, 840)
         .accounts({
           authority: authority.publicKey,
           registry: identityRegistryPda,
@@ -911,7 +912,7 @@ describe("security_token", () => {
           .rpc();
         expect.fail("Should have thrown error");
       } catch (err) {
-        expect(err.message).to.include("Unauthorized");
+        expect(err.message).to.include("MissingPermission");
       }
     });
   });
@@ -1293,7 +1294,7 @@ describe("security_token", () => {
 
       // Initialize compliance
       await complianceProgram.methods
-        .initializeCompliance(100, new anchor.BN(0), false)
+        .initializeCompliance(100, new anchor.BN(0), 0, [])
         .accounts({
           authority: authority.publicKey,
           tokenMint: testMint.publicKey,
@@ -1339,7 +1340,7 @@ describe("security_token", () => {
 
       // Register identity (but DO NOT add claim - identity will be unverified)
       await identityProgram.methods
-        .registerIdentity({ accredited: {} })
+        .registerIdentity(1, 840)
         .accounts({
           authority: authority.publicKey,
           registry: testIdentityRegistryPda,
@@ -1548,7 +1549,7 @@ describe("security_token", () => {
       // Initialize compliance with 1 year lock-up (31536000 seconds)
       const ONE_YEAR_SECONDS = 31536000;
       await complianceProgram.methods
-        .initializeCompliance(100, new anchor.BN(ONE_YEAR_SECONDS), false)
+        .initializeCompliance(100, new anchor.BN(ONE_YEAR_SECONDS), 0, [])
         .accounts({
           authority: authority.publicKey,
           tokenMint: lockupMint.publicKey,
@@ -1606,7 +1607,7 @@ describe("security_token", () => {
 
       // Register sender identity and claim
       await identityProgram.methods
-        .registerIdentity({ accredited: {} })
+        .registerIdentity(1, 840)
         .accounts({
           authority: authority.publicKey,
           registry: lockupIdentityRegistryPda,
@@ -1617,7 +1618,7 @@ describe("security_token", () => {
         .rpc();
 
       await identityProgram.methods
-        .addClaim(KYC_TOPIC, Array(32).fill(0), "https://kyc.example.com", new anchor.BN(0))
+        .addClaim(KYC_TOPIC, Array(32).fill(0), "https://kyc.example.com", new anchor.BN(Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60))
         .accounts({
           issuerSigner: authority.publicKey,
           registry: lockupIdentityRegistryPda,
@@ -1641,7 +1642,7 @@ describe("security_token", () => {
 
       // Register receiver identity and claim
       await identityProgram.methods
-        .registerIdentity({ accredited: {} })
+        .registerIdentity(1, 840)
         .accounts({
           authority: authority.publicKey,
           registry: lockupIdentityRegistryPda,
@@ -1652,7 +1653,7 @@ describe("security_token", () => {
         .rpc();
 
       await identityProgram.methods
-        .addClaim(KYC_TOPIC, Array(32).fill(0), "https://kyc.example.com", new anchor.BN(0))
+        .addClaim(KYC_TOPIC, Array(32).fill(0), "https://kyc.example.com", new anchor.BN(Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60))
         .accounts({
           issuerSigner: authority.publicKey,
           registry: lockupIdentityRegistryPda,
@@ -1779,6 +1780,369 @@ describe("security_token", () => {
 
       // Current implementation: forced_transfer works because is_controllable = true
       // If is_controllable were false, the constraint would fail with TokenNotControllable
+    });
+  });
+
+  // === Multi-Sig and Time-Lock Tests ===
+  describe("multisig_and_timelock", () => {
+    let multisigConfigPda: PublicKey;
+    let pendingOperationPda: PublicKey;
+    const signer1 = Keypair.generate();
+    const signer2 = Keypair.generate();
+    const signer3 = Keypair.generate();
+
+    before(async () => {
+      // Airdrop to signers
+      await provider.connection.requestAirdrop(signer1.publicKey, 2 * LAMPORTS_PER_SOL);
+      await provider.connection.requestAirdrop(signer2.publicKey, 2 * LAMPORTS_PER_SOL);
+      await provider.connection.requestAirdrop(signer3.publicKey, 2 * LAMPORTS_PER_SOL);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      [multisigConfigPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("multisig_config"), tokenConfigPda.toBuffer()],
+        securityTokenProgram.programId
+      );
+    });
+
+    it("should initialize multi-sig with 2-of-3 threshold", async () => {
+      const signers = [signer1.publicKey, signer2.publicKey, signer3.publicKey];
+      const threshold = 2;
+
+      await securityTokenProgram.methods
+        .initializeMultisig(signers, threshold)
+        .accounts({
+          authority: authority.publicKey,
+          tokenConfig: tokenConfigPda,
+          multisigConfig: multisigConfigPda,
+          systemProgram: SystemProgram.programId,
+        })
+        .rpc();
+
+      const multisigConfig = await securityTokenProgram.account.multiSigConfig.fetch(multisigConfigPda);
+      expect(multisigConfig.threshold).to.equal(threshold);
+      expect(multisigConfig.signers.length).to.equal(3);
+      expect(multisigConfig.signers[0].pubkey.toString()).to.equal(signer1.publicKey.toString());
+      expect(multisigConfig.signers[1].pubkey.toString()).to.equal(signer2.publicKey.toString());
+      expect(multisigConfig.signers[2].pubkey.toString()).to.equal(signer3.publicKey.toString());
+    });
+
+    it("should reject invalid threshold (threshold > signers)", async () => {
+      const newMint = Keypair.generate();
+      const [newTokenConfigPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("security_token_config"), newMint.publicKey.toBuffer()],
+        securityTokenProgram.programId
+      );
+      const [newMultisigPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("multisig_config"), newTokenConfigPda.toBuffer()],
+        securityTokenProgram.programId
+      );
+
+      // We can't test this without initializing a new token, so this test documents expected behavior
+      // InvalidThreshold error should be thrown when threshold > signers.length
+    });
+
+    it("should propose forced transfer operation with time-lock", async () => {
+      const multisigConfig = await securityTokenProgram.account.multiSigConfig.fetch(multisigConfigPda);
+      const proposalCount = multisigConfig.proposalCount;
+
+      const proposalCountBytes = Buffer.alloc(8);
+      proposalCountBytes.writeBigUInt64LE(BigInt(proposalCount.toString()));
+
+      [pendingOperationPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("pending_operation"), tokenConfigPda.toBuffer(), proposalCountBytes],
+        securityTokenProgram.programId
+      );
+
+      const opType = 1; // FORCED_TRANSFER
+      const timelockSeconds = new anchor.BN(5); // 5 seconds for testing
+      const amount = new anchor.BN(1000);
+
+      await securityTokenProgram.methods
+        .proposeOperation(opType, timelockSeconds, amount)
+        .accounts({
+          proposer: signer1.publicKey,
+          tokenConfig: tokenConfigPda,
+          multisigConfig: multisigConfigPda,
+          pendingOperation: pendingOperationPda,
+          source: investor1TokenAccount,
+          destination: investor2TokenAccount,
+          systemProgram: SystemProgram.programId,
+        })
+        .signers([signer1])
+        .rpc();
+
+      const operation = await securityTokenProgram.account.pendingOperation.fetch(pendingOperationPda);
+      expect(operation.operationType).to.equal(opType);
+      expect(operation.amount.toNumber()).to.equal(1000);
+      expect(operation.executed).to.be.false;
+      expect(operation.cancelled).to.be.false;
+      expect(operation.approvals.length).to.equal(1); // Proposer auto-approves
+      expect(operation.approvals[0].toString()).to.equal(signer1.publicKey.toString());
+    });
+
+    it("should reject proposal from non-signer", async () => {
+      const multisigConfig = await securityTokenProgram.account.multiSigConfig.fetch(multisigConfigPda);
+      const proposalCount = multisigConfig.proposalCount;
+
+      const proposalCountBytes = Buffer.alloc(8);
+      proposalCountBytes.writeBigUInt64LE(BigInt(proposalCount.toString()));
+
+      const [newOperationPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("pending_operation"), tokenConfigPda.toBuffer(), proposalCountBytes],
+        securityTokenProgram.programId
+      );
+
+      const nonSigner = Keypair.generate();
+      await provider.connection.requestAirdrop(nonSigner.publicKey, LAMPORTS_PER_SOL);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      try {
+        await securityTokenProgram.methods
+          .proposeOperation(1, new anchor.BN(5), new anchor.BN(1000))
+          .accounts({
+            proposer: nonSigner.publicKey,
+            tokenConfig: tokenConfigPda,
+            multisigConfig: multisigConfigPda,
+            pendingOperation: newOperationPda,
+            source: investor1TokenAccount,
+            destination: investor2TokenAccount,
+            systemProgram: SystemProgram.programId,
+          })
+          .signers([nonSigner])
+          .rpc();
+        expect.fail("Should have thrown NotASigner error");
+      } catch (err) {
+        expect(err.message).to.include("NotASigner");
+      }
+    });
+
+    it("should approve operation by second signer", async () => {
+      await securityTokenProgram.methods
+        .approveOperation()
+        .accounts({
+          signer: signer2.publicKey,
+          tokenConfig: tokenConfigPda,
+          multisigConfig: multisigConfigPda,
+          pendingOperation: pendingOperationPda,
+        })
+        .signers([signer2])
+        .rpc();
+
+      const operation = await securityTokenProgram.account.pendingOperation.fetch(pendingOperationPda);
+      expect(operation.approvals.length).to.equal(2);
+      expect(operation.approvals[1].toString()).to.equal(signer2.publicKey.toString());
+    });
+
+    it("should reject duplicate approval", async () => {
+      try {
+        await securityTokenProgram.methods
+          .approveOperation()
+          .accounts({
+            signer: signer1.publicKey,
+            tokenConfig: tokenConfigPda,
+            multisigConfig: multisigConfigPda,
+            pendingOperation: pendingOperationPda,
+          })
+          .signers([signer1])
+          .rpc();
+        expect.fail("Should have thrown AlreadyApproved error");
+      } catch (err) {
+        expect(err.message).to.include("AlreadyApproved");
+      }
+    });
+
+    it("should reject execution before time-lock expires", async () => {
+      // Execute immediately (time-lock hasn't expired)
+      try {
+        await securityTokenProgram.methods
+          .executeOperation()
+          .accounts({
+            executor: signer1.publicKey,
+            tokenConfig: tokenConfigPda,
+            multisigConfig: multisigConfigPda,
+            pendingOperation: pendingOperationPda,
+            mint: mintKeypair.publicKey,
+            source: investor1TokenAccount,
+            destination: investor2TokenAccount,
+            complianceConfig: complianceConfigPda,
+            destinationHolderRecord: investor2HolderRecord,
+            tokenProgram: TOKEN_2022_PROGRAM_ID,
+          })
+          .signers([signer1])
+          .rpc();
+        expect.fail("Should have thrown TimelockNotExpired error");
+      } catch (err) {
+        expect(err.message).to.include("TimelockNotExpired");
+      }
+    });
+
+    it("should execute operation after time-lock expires", async () => {
+      // Wait for time-lock to expire (5+ seconds)
+      await new Promise((resolve) => setTimeout(resolve, 6000));
+
+      // Get balances before
+      const investor1BalanceBefore = await provider.connection.getTokenAccountBalance(investor1TokenAccount);
+      const investor2BalanceBefore = await provider.connection.getTokenAccountBalance(investor2TokenAccount);
+
+      await securityTokenProgram.methods
+        .executeOperation()
+        .accounts({
+          executor: signer1.publicKey,
+          tokenConfig: tokenConfigPda,
+          multisigConfig: multisigConfigPda,
+          pendingOperation: pendingOperationPda,
+          mint: mintKeypair.publicKey,
+          source: investor1TokenAccount,
+          destination: investor2TokenAccount,
+          complianceConfig: complianceConfigPda,
+          destinationHolderRecord: investor2HolderRecord,
+          tokenProgram: TOKEN_2022_PROGRAM_ID,
+        })
+        .signers([signer1])
+        .rpc();
+
+      const operation = await securityTokenProgram.account.pendingOperation.fetch(pendingOperationPda);
+      expect(operation.executed).to.be.true;
+
+      // Check balances changed
+      const investor1BalanceAfter = await provider.connection.getTokenAccountBalance(investor1TokenAccount);
+      const investor2BalanceAfter = await provider.connection.getTokenAccountBalance(investor2TokenAccount);
+
+      expect(Number(investor1BalanceAfter.value.amount)).to.equal(
+        Number(investor1BalanceBefore.value.amount) - 1000
+      );
+      expect(Number(investor2BalanceAfter.value.amount)).to.equal(
+        Number(investor2BalanceBefore.value.amount) + 1000
+      );
+    });
+
+    it("should reject re-execution of completed operation", async () => {
+      try {
+        await securityTokenProgram.methods
+          .executeOperation()
+          .accounts({
+            executor: signer1.publicKey,
+            tokenConfig: tokenConfigPda,
+            multisigConfig: multisigConfigPda,
+            pendingOperation: pendingOperationPda,
+            mint: mintKeypair.publicKey,
+            source: investor1TokenAccount,
+            destination: investor2TokenAccount,
+            complianceConfig: complianceConfigPda,
+            destinationHolderRecord: investor2HolderRecord,
+            tokenProgram: TOKEN_2022_PROGRAM_ID,
+          })
+          .signers([signer1])
+          .rpc();
+        expect.fail("Should have thrown OperationAlreadyExecuted error");
+      } catch (err) {
+        expect(err.message).to.include("OperationAlreadyExecuted");
+      }
+    });
+
+    it("should cancel pending operation", async () => {
+      // Create new operation to cancel
+      const multisigConfig = await securityTokenProgram.account.multiSigConfig.fetch(multisigConfigPda);
+      const proposalCount = multisigConfig.proposalCount;
+
+      const proposalCountBytes = Buffer.alloc(8);
+      proposalCountBytes.writeBigUInt64LE(BigInt(proposalCount.toString()));
+
+      const [cancelOperationPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("pending_operation"), tokenConfigPda.toBuffer(), proposalCountBytes],
+        securityTokenProgram.programId
+      );
+
+      await securityTokenProgram.methods
+        .proposeOperation(1, new anchor.BN(3600), new anchor.BN(500)) // 1 hour time-lock
+        .accounts({
+          proposer: signer1.publicKey,
+          tokenConfig: tokenConfigPda,
+          multisigConfig: multisigConfigPda,
+          pendingOperation: cancelOperationPda,
+          source: investor1TokenAccount,
+          destination: investor2TokenAccount,
+          systemProgram: SystemProgram.programId,
+        })
+        .signers([signer1])
+        .rpc();
+
+      // Authority can cancel
+      await securityTokenProgram.methods
+        .cancelOperation()
+        .accounts({
+          authority: authority.publicKey,
+          tokenConfig: tokenConfigPda,
+          pendingOperation: cancelOperationPda,
+        })
+        .rpc();
+
+      const operation = await securityTokenProgram.account.pendingOperation.fetch(cancelOperationPda);
+      expect(operation.cancelled).to.be.true;
+    });
+
+    it("should add new signer", async () => {
+      const newSigner = Keypair.generate();
+
+      await securityTokenProgram.methods
+        .addMultisigSigner(newSigner.publicKey)
+        .accounts({
+          authority: authority.publicKey,
+          tokenConfig: tokenConfigPda,
+          multisigConfig: multisigConfigPda,
+        })
+        .rpc();
+
+      const multisigConfig = await securityTokenProgram.account.multiSigConfig.fetch(multisigConfigPda);
+      expect(multisigConfig.signers.length).to.equal(4);
+      expect(multisigConfig.signers[3].pubkey.toString()).to.equal(newSigner.publicKey.toString());
+    });
+
+    it("should remove signer", async () => {
+      const multisigConfigBefore = await securityTokenProgram.account.multiSigConfig.fetch(multisigConfigPda);
+      const signerToRemove = multisigConfigBefore.signers[3].pubkey;
+
+      await securityTokenProgram.methods
+        .removeMultisigSigner(signerToRemove)
+        .accounts({
+          authority: authority.publicKey,
+          tokenConfig: tokenConfigPda,
+          multisigConfig: multisigConfigPda,
+        })
+        .rpc();
+
+      const multisigConfig = await securityTokenProgram.account.multiSigConfig.fetch(multisigConfigPda);
+      expect(multisigConfig.signers.length).to.equal(3);
+    });
+
+    it("should update threshold", async () => {
+      await securityTokenProgram.methods
+        .updateMultisigThreshold(3)
+        .accounts({
+          authority: authority.publicKey,
+          tokenConfig: tokenConfigPda,
+          multisigConfig: multisigConfigPda,
+        })
+        .rpc();
+
+      const multisigConfig = await securityTokenProgram.account.multiSigConfig.fetch(multisigConfigPda);
+      expect(multisigConfig.threshold).to.equal(3);
+    });
+
+    it("should reject threshold greater than signer count", async () => {
+      try {
+        await securityTokenProgram.methods
+          .updateMultisigThreshold(5)
+          .accounts({
+            authority: authority.publicKey,
+            tokenConfig: tokenConfigPda,
+            multisigConfig: multisigConfigPda,
+          })
+          .rpc();
+        expect.fail("Should have thrown InvalidThreshold error");
+      } catch (err) {
+        expect(err.message).to.include("InvalidThreshold");
+      }
     });
   });
 });

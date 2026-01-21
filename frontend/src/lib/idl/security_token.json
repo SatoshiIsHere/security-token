@@ -1,0 +1,4738 @@
+{
+  "address": "DszKwoJfQc4ewco5JhozmGPttffnfjGsxNwSutbMjWGT",
+  "metadata": {
+    "name": "security_token",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Solana Security Token Standard - Compliant security tokens with Transfer Hook"
+  },
+  "instructions": [
+    {
+      "name": "add_admin",
+      "discriminator": [
+        177,
+        236,
+        33,
+        205,
+        124,
+        152,
+        55,
+        186
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        }
+      ],
+      "args": [
+        {
+          "name": "admin_wallet",
+          "type": "pubkey"
+        },
+        {
+          "name": "permissions",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "add_document",
+      "discriminator": [
+        199,
+        23,
+        223,
+        108,
+        14,
+        241,
+        149,
+        49
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "token_config"
+          ]
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "SecurityTokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "document",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  111,
+                  99,
+                  117,
+                  109,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              },
+              {
+                "kind": "arg",
+                "path": "name"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "uri",
+          "type": "string"
+        },
+        {
+          "name": "document_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "add_multisig_signer",
+      "discriminator": [
+        105,
+        14,
+        134,
+        163,
+        14,
+        114,
+        211,
+        66
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "SecurityTokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "multisig_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  117,
+                  108,
+                  116,
+                  105,
+                  115,
+                  105,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "new_signer",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "approve_operation",
+      "discriminator": [
+        13,
+        149,
+        177,
+        120,
+        180,
+        11,
+        252,
+        61
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "SecurityTokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "multisig_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  117,
+                  108,
+                  116,
+                  105,
+                  115,
+                  105,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending_operation",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "burn_security_token",
+      "discriminator": [
+        148,
+        49,
+        212,
+        243,
+        182,
+        192,
+        84,
+        169
+      ],
+      "accounts": [
+        {
+          "name": "holder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "source",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "cancel_operation",
+      "discriminator": [
+        64,
+        80,
+        246,
+        116,
+        95,
+        207,
+        78,
+        13
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "SecurityTokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending_operation",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "execute_operation",
+      "discriminator": [
+        105,
+        240,
+        250,
+        159,
+        65,
+        132,
+        111,
+        185
+      ],
+      "accounts": [
+        {
+          "name": "executor",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "multisig_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  117,
+                  108,
+                  116,
+                  105,
+                  115,
+                  105,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending_operation",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "source",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "compliance_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  105,
+                  97,
+                  110,
+                  99,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "destination_holder_record",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  108,
+                  100,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "compliance_config"
+              },
+              {
+                "kind": "account",
+                "path": "destination.owner"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "forced_burn",
+      "discriminator": [
+        219,
+        126,
+        253,
+        206,
+        131,
+        127,
+        40,
+        13
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "source",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "forced_transfer",
+      "discriminator": [
+        60,
+        52,
+        242,
+        236,
+        23,
+        136,
+        230,
+        190
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "source",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "compliance_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  105,
+                  97,
+                  110,
+                  99,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "receiver_holder_record",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  108,
+                  100,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "compliance_config"
+              },
+              {
+                "kind": "account",
+                "path": "destination.owner"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "freeze_token_account",
+      "discriminator": [
+        138,
+        168,
+        178,
+        109,
+        205,
+        224,
+        209,
+        93
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_extra_account_meta_list",
+      "discriminator": [
+        92,
+        197,
+        174,
+        197,
+        41,
+        124,
+        19,
+        3
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "extra_account_meta_list",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  120,
+                  116,
+                  114,
+                  97,
+                  45,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_multisig",
+      "discriminator": [
+        220,
+        130,
+        117,
+        21,
+        27,
+        227,
+        78,
+        213
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "token_config"
+          ]
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "SecurityTokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "multisig_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  117,
+                  108,
+                  116,
+                  105,
+                  115,
+                  105,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "signers",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "threshold",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "initialize_security_token",
+      "discriminator": [
+        164,
+        5,
+        236,
+        80,
+        87,
+        42,
+        197,
+        108
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "compliance_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  105,
+                  97,
+                  110,
+                  99,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "mint_security_token",
+      "discriminator": [
+        116,
+        1,
+        193,
+        149,
+        200,
+        96,
+        222,
+        204
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "propose_operation",
+      "discriminator": [
+        138,
+        188,
+        18,
+        209,
+        140,
+        122,
+        139,
+        187
+      ],
+      "accounts": [
+        {
+          "name": "proposer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "SecurityTokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "multisig_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  117,
+                  108,
+                  116,
+                  105,
+                  115,
+                  105,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending_operation",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103,
+                  95,
+                  111,
+                  112,
+                  101,
+                  114,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              },
+              {
+                "kind": "account",
+                "path": "multisig_config.proposal_count",
+                "account": "MultiSigConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "source"
+        },
+        {
+          "name": "destination"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "operation_type",
+          "type": "u8"
+        },
+        {
+          "name": "timelock_seconds",
+          "type": "i64"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "recovery_address",
+      "discriminator": [
+        19,
+        197,
+        88,
+        68,
+        127,
+        172,
+        120,
+        238
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "lost_wallet_token_account",
+          "writable": true
+        },
+        {
+          "name": "new_wallet_token_account",
+          "writable": true
+        },
+        {
+          "name": "compliance_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  105,
+                  97,
+                  110,
+                  99,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "new_holder_record",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  108,
+                  100,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "compliance_config"
+              },
+              {
+                "kind": "account",
+                "path": "new_wallet_token_account.owner"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "remove_admin",
+      "discriminator": [
+        74,
+        202,
+        71,
+        106,
+        252,
+        31,
+        72,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        }
+      ],
+      "args": [
+        {
+          "name": "admin_wallet",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "remove_document",
+      "discriminator": [
+        181,
+        79,
+        140,
+        207,
+        121,
+        245,
+        27,
+        133
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "token_config"
+          ]
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "SecurityTokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "document",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "remove_multisig_signer",
+      "discriminator": [
+        126,
+        180,
+        246,
+        0,
+        68,
+        215,
+        197,
+        189
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "SecurityTokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "multisig_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  117,
+                  108,
+                  116,
+                  105,
+                  115,
+                  105,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "signer_to_remove",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "thaw_token_account",
+      "discriminator": [
+        199,
+        172,
+        96,
+        93,
+        244,
+        252,
+        137,
+        171
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_account",
+          "writable": true
+        },
+        {
+          "name": "identity_registry",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                35,
+                41,
+                87,
+                22,
+                236,
+                19,
+                0,
+                18,
+                101,
+                60,
+                103,
+                10,
+                133,
+                155,
+                252,
+                198,
+                39,
+                231,
+                218,
+                98,
+                84,
+                168,
+                60,
+                204,
+                2,
+                192,
+                145,
+                32,
+                218,
+                69,
+                110,
+                128
+              ]
+            }
+          }
+        },
+        {
+          "name": "identity",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "identity_registry"
+              },
+              {
+                "kind": "account",
+                "path": "token_account.owner"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                35,
+                41,
+                87,
+                22,
+                236,
+                19,
+                0,
+                18,
+                101,
+                60,
+                103,
+                10,
+                133,
+                155,
+                252,
+                198,
+                39,
+                231,
+                218,
+                98,
+                84,
+                168,
+                60,
+                204,
+                2,
+                192,
+                145,
+                32,
+                218,
+                69,
+                110,
+                128
+              ]
+            }
+          }
+        },
+        {
+          "name": "claim",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "identity"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                35,
+                41,
+                87,
+                22,
+                236,
+                19,
+                0,
+                18,
+                101,
+                60,
+                103,
+                10,
+                133,
+                155,
+                252,
+                198,
+                39,
+                231,
+                218,
+                98,
+                84,
+                168,
+                60,
+                204,
+                2,
+                192,
+                145,
+                32,
+                218,
+                69,
+                110,
+                128
+              ]
+            }
+          }
+        },
+        {
+          "name": "compliance_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  105,
+                  97,
+                  110,
+                  99,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "holder_record",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  108,
+                  100,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "compliance_config"
+              },
+              {
+                "kind": "account",
+                "path": "token_account.owner"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "transfer_hook",
+      "discriminator": [
+        220,
+        57,
+        220,
+        152,
+        126,
+        125,
+        97,
+        168
+      ],
+      "accounts": [
+        {
+          "name": "source"
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "destination"
+        },
+        {
+          "name": "owner"
+        },
+        {
+          "name": "extra_account_meta_list"
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "compliance_program"
+        },
+        {
+          "name": "compliance_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  109,
+                  112,
+                  108,
+                  105,
+                  97,
+                  110,
+                  99,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "sender_holder_record",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  108,
+                  100,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "compliance_config"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                73,
+                208,
+                108,
+                109,
+                115,
+                105,
+                132,
+                137,
+                7,
+                28,
+                164,
+                209,
+                142,
+                80,
+                109,
+                219,
+                78,
+                95,
+                24,
+                51,
+                178,
+                43,
+                23,
+                112,
+                171,
+                149,
+                144,
+                149,
+                146,
+                68,
+                226,
+                238
+              ]
+            }
+          }
+        },
+        {
+          "name": "receiver_holder_record"
+        },
+        {
+          "name": "identity_registry_program"
+        },
+        {
+          "name": "identity_registry",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                35,
+                41,
+                87,
+                22,
+                236,
+                19,
+                0,
+                18,
+                101,
+                60,
+                103,
+                10,
+                133,
+                155,
+                252,
+                198,
+                39,
+                231,
+                218,
+                98,
+                84,
+                168,
+                60,
+                204,
+                2,
+                192,
+                145,
+                32,
+                218,
+                69,
+                110,
+                128
+              ]
+            }
+          }
+        },
+        {
+          "name": "sender_identity",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "identity_registry"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                35,
+                41,
+                87,
+                22,
+                236,
+                19,
+                0,
+                18,
+                101,
+                60,
+                103,
+                10,
+                133,
+                155,
+                252,
+                198,
+                39,
+                231,
+                218,
+                98,
+                84,
+                168,
+                60,
+                204,
+                2,
+                192,
+                145,
+                32,
+                218,
+                69,
+                110,
+                128
+              ]
+            }
+          }
+        },
+        {
+          "name": "sender_claim"
+        },
+        {
+          "name": "receiver_identity"
+        },
+        {
+          "name": "receiver_claim"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_admin_permissions",
+      "discriminator": [
+        104,
+        211,
+        130,
+        220,
+        129,
+        149,
+        29,
+        134
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        }
+      ],
+      "args": [
+        {
+          "name": "admin_wallet",
+          "type": "pubkey"
+        },
+        {
+          "name": "new_permissions",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_interest_rate",
+      "discriminator": [
+        75,
+        8,
+        255,
+        41,
+        123,
+        59,
+        135,
+        238
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "token_config"
+          ]
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_rate",
+          "type": "i16"
+        }
+      ]
+    },
+    {
+      "name": "update_multisig_threshold",
+      "discriminator": [
+        137,
+        196,
+        182,
+        21,
+        131,
+        15,
+        90,
+        86
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  99,
+                  117,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "SecurityTokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "multisig_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  117,
+                  108,
+                  116,
+                  105,
+                  115,
+                  105,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "new_threshold",
+          "type": "u8"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Claim",
+      "discriminator": [
+        155,
+        70,
+        22,
+        176,
+        123,
+        215,
+        246,
+        102
+      ]
+    },
+    {
+      "name": "ComplianceConfig",
+      "discriminator": [
+        157,
+        84,
+        248,
+        198,
+        253,
+        41,
+        75,
+        251
+      ]
+    },
+    {
+      "name": "Document",
+      "discriminator": [
+        226,
+        212,
+        133,
+        177,
+        48,
+        5,
+        171,
+        243
+      ]
+    },
+    {
+      "name": "HolderRecord",
+      "discriminator": [
+        215,
+        67,
+        31,
+        41,
+        155,
+        251,
+        178,
+        128
+      ]
+    },
+    {
+      "name": "Identity",
+      "discriminator": [
+        58,
+        132,
+        5,
+        12,
+        176,
+        164,
+        85,
+        112
+      ]
+    },
+    {
+      "name": "IdentityRegistry",
+      "discriminator": [
+        115,
+        237,
+        146,
+        250,
+        180,
+        186,
+        44,
+        23
+      ]
+    },
+    {
+      "name": "MultiSigConfig",
+      "discriminator": [
+        205,
+        172,
+        149,
+        81,
+        192,
+        109,
+        234,
+        28
+      ]
+    },
+    {
+      "name": "PendingOperation",
+      "discriminator": [
+        124,
+        146,
+        84,
+        123,
+        121,
+        210,
+        217,
+        118
+      ]
+    },
+    {
+      "name": "SecurityTokenConfig",
+      "discriminator": [
+        64,
+        131,
+        40,
+        209,
+        17,
+        236,
+        193,
+        34
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "AdminAdded",
+      "discriminator": [
+        23,
+        13,
+        37,
+        90,
+        130,
+        53,
+        75,
+        251
+      ]
+    },
+    {
+      "name": "AdminPermissionsUpdated",
+      "discriminator": [
+        3,
+        78,
+        38,
+        228,
+        103,
+        189,
+        49,
+        229
+      ]
+    },
+    {
+      "name": "AdminRemoved",
+      "discriminator": [
+        59,
+        133,
+        36,
+        27,
+        156,
+        79,
+        75,
+        146
+      ]
+    },
+    {
+      "name": "DocumentAdded",
+      "discriminator": [
+        244,
+        112,
+        13,
+        189,
+        202,
+        96,
+        151,
+        129
+      ]
+    },
+    {
+      "name": "DocumentRemoved",
+      "discriminator": [
+        239,
+        104,
+        11,
+        151,
+        144,
+        28,
+        87,
+        55
+      ]
+    },
+    {
+      "name": "ForcedBurnExecuted",
+      "discriminator": [
+        194,
+        158,
+        251,
+        90,
+        120,
+        201,
+        147,
+        225
+      ]
+    },
+    {
+      "name": "ForcedTransferExecuted",
+      "discriminator": [
+        217,
+        149,
+        160,
+        88,
+        46,
+        167,
+        227,
+        48
+      ]
+    },
+    {
+      "name": "InterestRateUpdated",
+      "discriminator": [
+        175,
+        35,
+        117,
+        108,
+        182,
+        73,
+        172,
+        114
+      ]
+    },
+    {
+      "name": "MultiSigInitialized",
+      "discriminator": [
+        72,
+        202,
+        221,
+        78,
+        3,
+        129,
+        189,
+        46
+      ]
+    },
+    {
+      "name": "MultiSigSignerAdded",
+      "discriminator": [
+        65,
+        186,
+        208,
+        27,
+        157,
+        83,
+        161,
+        159
+      ]
+    },
+    {
+      "name": "MultiSigSignerRemoved",
+      "discriminator": [
+        135,
+        192,
+        156,
+        198,
+        173,
+        90,
+        97,
+        59
+      ]
+    },
+    {
+      "name": "MultiSigThresholdUpdated",
+      "discriminator": [
+        94,
+        19,
+        242,
+        70,
+        142,
+        233,
+        170,
+        157
+      ]
+    },
+    {
+      "name": "OperationApproved",
+      "discriminator": [
+        88,
+        215,
+        108,
+        12,
+        27,
+        76,
+        178,
+        81
+      ]
+    },
+    {
+      "name": "OperationCancelled",
+      "discriminator": [
+        35,
+        79,
+        124,
+        242,
+        195,
+        248,
+        114,
+        0
+      ]
+    },
+    {
+      "name": "OperationExecuted",
+      "discriminator": [
+        205,
+        223,
+        227,
+        106,
+        178,
+        86,
+        163,
+        162
+      ]
+    },
+    {
+      "name": "OperationProposed",
+      "discriminator": [
+        252,
+        68,
+        199,
+        155,
+        10,
+        17,
+        178,
+        206
+      ]
+    },
+    {
+      "name": "RecoveryExecuted",
+      "discriminator": [
+        161,
+        218,
+        6,
+        191,
+        85,
+        217,
+        12,
+        144
+      ]
+    },
+    {
+      "name": "TokenAccountFrozen",
+      "discriminator": [
+        13,
+        77,
+        182,
+        187,
+        120,
+        24,
+        182,
+        109
+      ]
+    },
+    {
+      "name": "TokenAccountThawed",
+      "discriminator": [
+        205,
+        254,
+        101,
+        169,
+        93,
+        83,
+        41,
+        233
+      ]
+    },
+    {
+      "name": "TokenBurned",
+      "discriminator": [
+        107,
+        244,
+        254,
+        15,
+        69,
+        116,
+        252,
+        122
+      ]
+    },
+    {
+      "name": "TokenMinted",
+      "discriminator": [
+        129,
+        241,
+        43,
+        130,
+        199,
+        120,
+        217,
+        181
+      ]
+    },
+    {
+      "name": "TransferHookExecuted",
+      "discriminator": [
+        187,
+        164,
+        179,
+        224,
+        22,
+        91,
+        19,
+        0
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Unauthorized"
+    },
+    {
+      "code": 6001,
+      "name": "IdentityNotVerified",
+      "msg": "Identity not verified"
+    },
+    {
+      "code": 6002,
+      "name": "IdentityWalletMismatch",
+      "msg": "Identity wallet mismatch"
+    },
+    {
+      "code": 6003,
+      "name": "TransferPaused",
+      "msg": "Transfer paused"
+    },
+    {
+      "code": 6004,
+      "name": "ClaimExpired",
+      "msg": "Claim expired"
+    },
+    {
+      "code": 6005,
+      "name": "ClaimRevoked",
+      "msg": "Claim revoked"
+    },
+    {
+      "code": 6006,
+      "name": "TokenNotControllable",
+      "msg": "Token not controllable"
+    },
+    {
+      "code": 6007,
+      "name": "ArithmeticOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6008,
+      "name": "TokensLocked",
+      "msg": "Tokens are still locked"
+    },
+    {
+      "code": 6009,
+      "name": "HolderNotRegistered",
+      "msg": "Holder not registered"
+    },
+    {
+      "code": 6010,
+      "name": "InsufficientInvestorClass",
+      "msg": "Insufficient investor class"
+    },
+    {
+      "code": 6011,
+      "name": "JurisdictionNotAllowed",
+      "msg": "Jurisdiction not allowed"
+    },
+    {
+      "code": 6012,
+      "name": "MissingPermission",
+      "msg": "Missing permission"
+    },
+    {
+      "code": 6013,
+      "name": "MaxAdminRolesReached",
+      "msg": "Max admin roles reached"
+    },
+    {
+      "code": 6014,
+      "name": "AdminRoleNotFound",
+      "msg": "Admin role not found"
+    },
+    {
+      "code": 6015,
+      "name": "InvalidThreshold",
+      "msg": "Invalid threshold"
+    },
+    {
+      "code": 6016,
+      "name": "MaxSignersReached",
+      "msg": "Max signers reached"
+    },
+    {
+      "code": 6017,
+      "name": "SignerNotFound",
+      "msg": "Signer not found"
+    },
+    {
+      "code": 6018,
+      "name": "SignerAlreadyExists",
+      "msg": "Signer already exists"
+    },
+    {
+      "code": 6019,
+      "name": "AlreadyApproved",
+      "msg": "Already approved"
+    },
+    {
+      "code": 6020,
+      "name": "OperationAlreadyExecuted",
+      "msg": "Operation already executed"
+    },
+    {
+      "code": 6021,
+      "name": "OperationCancelled",
+      "msg": "Operation cancelled"
+    },
+    {
+      "code": 6022,
+      "name": "TimelockNotExpired",
+      "msg": "Timelock not expired"
+    },
+    {
+      "code": 6023,
+      "name": "ThresholdNotMet",
+      "msg": "Threshold not met"
+    },
+    {
+      "code": 6024,
+      "name": "InvalidOperationType",
+      "msg": "Invalid operation type"
+    },
+    {
+      "code": 6025,
+      "name": "NotASigner",
+      "msg": "Not a signer"
+    },
+    {
+      "code": 6026,
+      "name": "MissingRequiredClaim",
+      "msg": "Missing required claim"
+    },
+    {
+      "code": 6027,
+      "name": "InvalidTokenConfig",
+      "msg": "Invalid token config"
+    }
+  ],
+  "types": [
+    {
+      "name": "AdminAdded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "permissions",
+            "type": "u64"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AdminPermissionsUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "old_permissions",
+            "type": "u64"
+          },
+          {
+            "name": "new_permissions",
+            "type": "u64"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AdminRemoved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AdminRole",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "permissions",
+            "type": "u64"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Claim",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "identity",
+            "type": "pubkey"
+          },
+          {
+            "name": "issuer",
+            "type": "pubkey"
+          },
+          {
+            "name": "topic",
+            "type": "u32"
+          },
+          {
+            "name": "data_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "uri",
+            "type": "string"
+          },
+          {
+            "name": "valid_until",
+            "type": "i64"
+          },
+          {
+            "name": "revoked",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ComplianceConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "max_investors",
+            "type": "u32"
+          },
+          {
+            "name": "current_investors",
+            "type": "u32"
+          },
+          {
+            "name": "lock_up_period",
+            "type": "i64"
+          },
+          {
+            "name": "min_investor_class",
+            "type": "u8"
+          },
+          {
+            "name": "allowed_jurisdictions",
+            "type": {
+              "vec": "u16"
+            }
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Document",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "uri",
+            "type": "string"
+          },
+          {
+            "name": "document_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "updated_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DocumentAdded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "uri",
+            "type": "string"
+          },
+          {
+            "name": "document_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DocumentRemoved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ForcedBurnExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "source",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ForcedTransferExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "source",
+            "type": "pubkey"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "HolderRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "compliance_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "acquisition_date",
+            "type": "i64"
+          },
+          {
+            "name": "locked_until",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Identity",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "registry",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "investor_class",
+            "type": "u8"
+          },
+          {
+            "name": "jurisdiction",
+            "type": "u16"
+          },
+          {
+            "name": "is_verified",
+            "type": "bool"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "IdentityRegistry",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "required_claim_topics",
+            "type": {
+              "vec": "u32"
+            }
+          },
+          {
+            "name": "identity_count",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InterestRateUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "old_rate",
+            "type": "i16"
+          },
+          {
+            "name": "new_rate",
+            "type": "i16"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MultiSigConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "signers",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "MultiSigSigner"
+                }
+              }
+            }
+          },
+          {
+            "name": "threshold",
+            "type": "u8"
+          },
+          {
+            "name": "proposal_count",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MultiSigInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "signers",
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "threshold",
+            "type": "u8"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MultiSigSigner",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pubkey",
+            "type": "pubkey"
+          },
+          {
+            "name": "has_signed",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MultiSigSignerAdded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MultiSigSignerRemoved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MultiSigThresholdUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "old_threshold",
+            "type": "u8"
+          },
+          {
+            "name": "new_threshold",
+            "type": "u8"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OperationApproved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "operation_id",
+            "type": "pubkey"
+          },
+          {
+            "name": "approver",
+            "type": "pubkey"
+          },
+          {
+            "name": "approval_count",
+            "type": "u8"
+          },
+          {
+            "name": "threshold",
+            "type": "u8"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OperationCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "operation_id",
+            "type": "pubkey"
+          },
+          {
+            "name": "canceller",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OperationExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "operation_id",
+            "type": "pubkey"
+          },
+          {
+            "name": "executor",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OperationProposed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "operation_id",
+            "type": "pubkey"
+          },
+          {
+            "name": "operation_type",
+            "type": "u8"
+          },
+          {
+            "name": "proposer",
+            "type": "pubkey"
+          },
+          {
+            "name": "execute_after",
+            "type": "i64"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "source",
+            "type": "pubkey"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PendingOperation",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "operation_type",
+            "type": "u8"
+          },
+          {
+            "name": "proposer",
+            "type": "pubkey"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "execute_after",
+            "type": "i64"
+          },
+          {
+            "name": "executed",
+            "type": "bool"
+          },
+          {
+            "name": "cancelled",
+            "type": "bool"
+          },
+          {
+            "name": "approvals",
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "source",
+            "type": "pubkey"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RecoveryExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "lost_wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SecurityTokenConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "total_supply",
+            "type": "u64"
+          },
+          {
+            "name": "is_controllable",
+            "type": "bool"
+          },
+          {
+            "name": "admin_roles",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "AdminRole"
+                }
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenAccountFrozen",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_account",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenAccountThawed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_account",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenBurned",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "source",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "burner",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenMinted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TransferHookExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "source",
+            "type": "pubkey"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}

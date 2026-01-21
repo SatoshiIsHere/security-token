@@ -8,7 +8,9 @@ pub struct ComplianceConfig {
     pub max_investors: u32,
     pub current_investors: u32,
     pub lock_up_period: i64,
-    pub require_accredited_only: bool,
+    pub min_investor_class: u8,
+    #[max_len(50)]
+    pub allowed_jurisdictions: Vec<u16>,
     pub paused: bool,
     pub bump: u8,
 }
@@ -25,6 +27,13 @@ pub struct HolderRecord {
 
 impl ComplianceConfig {
     pub const SEED_PREFIX: &'static [u8] = b"compliance_config";
+
+    pub fn is_jurisdiction_allowed(&self, jurisdiction: u16) -> bool {
+        if self.allowed_jurisdictions.is_empty() {
+            return true;
+        }
+        self.allowed_jurisdictions.contains(&jurisdiction)
+    }
 }
 
 impl HolderRecord {

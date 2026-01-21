@@ -16,9 +16,10 @@ pub mod compliance {
         ctx: Context<InitializeCompliance>,
         max_investors: u32,
         lock_up_period: i64,
-        require_accredited_only: bool,
+        min_investor_class: u8,
+        allowed_jurisdictions: Vec<u16>,
     ) -> Result<()> {
-        instructions::initialize_compliance(ctx, max_investors, lock_up_period, require_accredited_only)
+        instructions::initialize_compliance(ctx, max_investors, lock_up_period, min_investor_class, allowed_jurisdictions)
     }
 
     pub fn register_holder(ctx: Context<RegisterHolder>) -> Result<()> {
