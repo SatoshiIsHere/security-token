@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { WalletProvider } from "@/components/WalletProvider";
-import { Header } from "@/components/Header";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -11,20 +12,22 @@ export const metadata: Metadata = {
   description: "Compliant Security Token Standard on Solana with Transfer Hook",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body className={inter.className}>
-        <WalletProvider>
-          <Header />
-          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <NextIntlClientProvider messages={messages}>
+          <WalletProvider>
             {children}
-          </main>
-        </WalletProvider>
+          </WalletProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,22 +1,37 @@
 "use client";
 
 import { AnchorProvider, Program, Idl } from "@coral-xyz/anchor";
-import { useAnchorWallet, useConnection } from "@solana/wallet-adapter-react";
+import { useWallet, useConnection } from "@/components/WalletProvider";
+import { PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
 
 import identityRegistryIdl from "./idl/identity_registry.json";
 import complianceIdl from "./idl/compliance.json";
 import securityTokenIdl from "./idl/security_token.json";
 
+interface AnchorWallet {
+  publicKey: PublicKey;
+  signTransaction<T extends Transaction | VersionedTransaction>(tx: T): Promise<T>;
+  signAllTransactions<T extends Transaction | VersionedTransaction>(txs: T[]): Promise<T[]>;
+}
+
 export function useProvider() {
   const { connection } = useConnection();
-  const wallet = useAnchorWallet();
+  const { publicKey, signTransaction, signAllTransactions } = useWallet();
 
-  if (!wallet) {
+  if (!publicKey || !signTransaction || !signAllTransactions) {
     return null;
   }
 
+  const wallet: AnchorWallet = {
+    publicKey,
+    signTransaction,
+    signAllTransactions,
+  };
+
   return new AnchorProvider(connection, wallet, {
     commitment: "confirmed",
+    skipPreflight: true,
+    preflightCommitment: "confirmed",
   });
 }
 

@@ -1,0 +1,594 @@
+{
+  "common": {
+    "connect_wallet": "Connect Wallet",
+    "loading": "Loading...",
+    "processing": "Processing...",
+    "success": "Success",
+    "error": "Error",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "remove": "Remove",
+    "refresh": "Refresh",
+    "submit": "Submit",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close",
+    "search": "Search",
+    "filter": "Filter",
+    "all": "All",
+    "none": "None",
+    "yes": "Yes",
+    "no": "No",
+    "network": "Devnet"
+  },
+  "nav": {
+    "demo": "Demo",
+    "dashboard": "Dashboard",
+    "identity": "Identity",
+    "compliance": "Compliance",
+    "token": "Token",
+    "admin": "Admin",
+    "multisig": "Multi-Sig"
+  },
+  "dashboard": {
+    "title": "Security Token Standard",
+    "subtitle": "Compliant security tokens on Solana with Transfer Hook enforcement. Inspired by T-REX (ERC-3643).",
+    "identity_desc": "Register investors, manage KYC claims, trusted issuers",
+    "compliance_desc": "Configure transfer rules, lock-up periods, holder limits",
+    "token_desc": "Mint, burn, transfer security tokens",
+    "admin_desc": "Forced transfers, recovery, freeze/thaw accounts",
+    "lifecycle_title": "Token Lifecycle Flow",
+    "step1_title": "Setup Token",
+    "step1_desc": "Create mint with Transfer Hook",
+    "step2_title": "Register Identity",
+    "step2_desc": "KYC verification on-chain",
+    "step3_title": "Issue Claim",
+    "step3_desc": "Trusted issuer adds claim",
+    "step4_title": "Register Holder",
+    "step4_desc": "Add to compliance whitelist",
+    "step5_title": "Thaw Account",
+    "step5_desc": "Activate after verification",
+    "step6_title": "Mint Tokens",
+    "step6_desc": "Issue security tokens",
+    "step7_title": "Transfer",
+    "step7_desc": "Compliant P2P transfers",
+    "programs": "Programs",
+    "extensions": "Token Extensions",
+    "network": "Network",
+    "cluster": "Cluster",
+    "status": "Status",
+    "deployed": "Deployed"
+  },
+  "identity": {
+    "title": "Identity Registry",
+    "subtitle": "Manage investor identities and KYC claims",
+    "registry": {
+      "title": "Identity Registry",
+      "initialize": "Initialize Registry",
+      "token_mint": "Token Mint Address",
+      "required_topics": "Required Claim Topics"
+    },
+    "trusted_issuer": {
+      "title": "Trusted Issuers",
+      "add": "Add Trusted Issuer",
+      "remove": "Remove Trusted Issuer",
+      "issuer_address": "Issuer Address",
+      "allowed_topics": "Allowed Claim Topics"
+    },
+    "investor": {
+      "title": "Investor Identity",
+      "register": "Register Identity",
+      "wallet_address": "Wallet Address",
+      "investor_class": "Investor Class",
+      "country": "Country/Jurisdiction"
+    },
+    "claims": {
+      "title": "Claims",
+      "add": "Add Claim",
+      "revoke": "Revoke Claim",
+      "topic": "Claim Topic",
+      "data": "Claim Data",
+      "valid_until": "Valid Until",
+      "status": "Status",
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "investor_classes": {
+      "retail": "Retail",
+      "accredited": "Accredited",
+      "qualified": "Qualified Purchaser",
+      "institutional": "Institutional"
+    },
+    "claim_topics": {
+      "kyc": "KYC",
+      "accreditation": "Accreditation",
+      "aml": "AML"
+    }
+  },
+  "compliance": {
+    "title": "Compliance Management",
+    "subtitle": "Configure transfer restrictions and compliance rules",
+    "config": {
+      "title": "Compliance Configuration",
+      "initialize": "Initialize Compliance",
+      "max_investors": "Max Investors",
+      "lockup_period": "Lock-up Period (seconds)",
+      "min_investment": "Minimum Investment",
+      "required_claims": "Required Claims"
+    },
+    "holders": {
+      "title": "Holder Records",
+      "register": "Register Holder",
+      "wallet": "Wallet Address",
+      "balance": "Balance",
+      "locked_until": "Locked Until"
+    },
+    "pause": {
+      "title": "Transfer Controls",
+      "pause": "Pause Transfers",
+      "unpause": "Unpause Transfers",
+      "status": "Transfer Status",
+      "paused": "Paused",
+      "active": "Active"
+    }
+  },
+  "token": {
+    "title": "Token Management",
+    "subtitle": "Mint, transfer, and manage security tokens",
+    "info": {
+      "title": "Token Information",
+      "name": "Token Name",
+      "symbol": "Symbol",
+      "decimals": "Decimals",
+      "total_supply": "Total Supply",
+      "mint_address": "Mint Address"
+    },
+    "mint": {
+      "title": "Mint Tokens",
+      "recipient": "Recipient Address",
+      "amount": "Amount",
+      "button": "Mint Tokens"
+    },
+    "transfer": {
+      "title": "Transfer Tokens",
+      "from": "From Address",
+      "to": "To Address",
+      "amount": "Amount",
+      "button": "Transfer"
+    },
+    "burn": {
+      "title": "Burn Tokens",
+      "amount": "Amount to Burn",
+      "button": "Burn Tokens"
+    },
+    "documents": {
+      "title": "Documents",
+      "add": "Add Document",
+      "name": "Document Name",
+      "uri": "Document URI",
+      "hash": "Document Hash"
+    },
+    "interest": {
+      "title": "Interest Rate",
+      "current_rate": "Current Rate",
+      "update": "Update Rate",
+      "basis_points": "Basis Points"
+    }
+  },
+  "admin": {
+    "title": "Admin Controls",
+    "subtitle": "Authority-only administrative functions",
+    "badge": "Authority Only",
+    "token_mint": "Token Mint",
+    "forced_transfer": {
+      "title": "Forced Transfer",
+      "description": "Transfer tokens between accounts without owner signature. Uses Permanent Delegate.",
+      "source": "Source Owner Address",
+      "destination": "Destination Owner Address",
+      "amount": "Amount",
+      "button": "Execute Forced Transfer"
+    },
+    "forced_burn": {
+      "title": "Forced Burn",
+      "description": "Burn tokens from any account without owner signature. Uses Permanent Delegate.",
+      "source": "Source Owner Address",
+      "amount": "Amount to Burn",
+      "button": "Execute Forced Burn"
+    },
+    "recovery": {
+      "title": "Recovery Address",
+      "description": "Recover tokens from a lost wallet to a new wallet. Transfers all tokens.",
+      "lost_wallet": "Lost Wallet Address",
+      "new_wallet": "New Wallet Address",
+      "button": "Recover Tokens"
+    },
+    "freeze": {
+      "title": "Freeze Account",
+      "description": "Freeze a token account, preventing all transfers.",
+      "target": "Account Owner Address",
+      "button": "Freeze Account"
+    },
+    "interest": {
+      "title": "Update Interest Rate",
+      "description": "Update the interest bearing rate for the token. Rate is in basis points (e.g., 500 = 5%).",
+      "rate": "Interest Rate (basis points)",
+      "button": "Update Rate"
+    },
+    "roles": {
+      "title": "Admin Role Management",
+      "description": "Manage admin roles and their permissions for this security token.",
+      "add": "Add New Admin",
+      "wallet": "Admin Wallet Address",
+      "permissions": "Permissions",
+      "current": "Current Admins",
+      "update_permissions": "Update with selected permissions"
+    },
+    "permissions": {
+      "mint": "Mint",
+      "burn": "Burn",
+      "freeze": "Freeze",
+      "thaw": "Thaw",
+      "forced_transfer": "Forced Transfer",
+      "recovery": "Recovery",
+      "update_interest": "Update Interest",
+      "manage_documents": "Manage Documents",
+      "manage_admins": "Manage Admins",
+      "manage_multisig": "Manage Multi-Sig"
+    }
+  },
+  "multisig": {
+    "title": "Multi-Sig Management",
+    "subtitle": "N-of-M Threshold Signing",
+    "not_initialized": "Multi-sig not initialized for this token",
+    "config": {
+      "title": "Current Configuration",
+      "threshold": "Threshold",
+      "of": "of",
+      "signers": "Signers",
+      "total_proposals": "Total Proposals",
+      "you": "You"
+    },
+    "initialize": {
+      "title": "Initialize Multi-Sig",
+      "description": "Set up multi-signature control for sensitive operations. Enter signer addresses separated by commas.",
+      "signers": "Signer addresses (comma separated)",
+      "threshold": "Threshold",
+      "signers_required": "signers required",
+      "button": "Initialize Multi-Sig"
+    },
+    "manage": {
+      "add_signer": "Add Signer",
+      "remove_signer": "Remove Signer",
+      "update_threshold": "Update Threshold",
+      "new_signer": "New signer address",
+      "select_signer": "Select signer to remove",
+      "new_threshold": "New threshold"
+    },
+    "propose": {
+      "title": "Propose New Operation",
+      "operation_type": "Operation Type",
+      "timelock": "Time-Lock (seconds)",
+      "amount": "Amount",
+      "source": "Source Owner Address",
+      "destination": "Destination Owner Address",
+      "button": "Propose Operation"
+    },
+    "operations": {
+      "title": "Pending Operations",
+      "forced_transfer": "Forced Transfer",
+      "forced_burn": "Forced Burn",
+      "recovery": "Recovery",
+      "update_authority": "Update Authority",
+      "approvals": "approvals",
+      "ready": "Ready",
+      "execute_after": "Execute After",
+      "source": "Source",
+      "destination": "Destination",
+      "approvers": "Approvers",
+      "approve": "Approve",
+      "execute": "Execute",
+      "cancel": "Cancel"
+    }
+  },
+  "errors": {
+    "wallet_not_connected": "Please connect your wallet",
+    "invalid_address": "Invalid address",
+    "insufficient_balance": "Insufficient balance",
+    "unauthorized": "Unauthorized",
+    "transaction_failed": "Transaction failed"
+  },
+  "demo": {
+    "title": "Standard Token vs Security Token",
+    "subtitle": "Experience the difference in RWA tokenization with real-time comparison",
+    "page_title": "SolRWA Demo",
+    "connect_title": "SolRWA Demo",
+    "connect_desc": "Connect your wallet to start the RWA tokenization demo",
+    "use_demo_wallet": "Use Demo Wallet",
+    "or": "or",
+    "connect_phantom": "Connect Phantom",
+    "install_phantom": "Install Phantom Wallet →",
+    "simulation_mode": "Simulation Mode",
+    "feature": "Feature",
+    "complete": "Complete",
+    "initializing": "Initializing Demo...",
+    "preparing": "Preparing...",
+    "step": "Step",
+    "run_demo": "Run Demo",
+    "running": "Running...",
+    "next_feature": "Next Feature",
+    "complete_badge": "Complete!",
+    "example": "Example",
+    "standard_token": "Standard Token",
+    "security_token": "Security Token (STO)",
+    "unregulated": "Unregulated",
+    "regulated": "Regulated",
+    "tx_log": "Transaction Log",
+    "tx_all": "All",
+    "tx_standard": "Standard",
+    "tx_sto": "STO",
+    "reset_demo": "Reset Demo",
+    "time": "Time",
+    "type": "Type",
+    "action": "Action",
+    "status": "Status",
+    "tx": "Tx",
+    "scenarios": {
+      "1": {
+        "title": "Token Creation",
+        "titleEn": "Token Creation",
+        "scenario": "ABC Real Estate wants to tokenize a $10M building for fractional investment.",
+        "point": "STO has built-in Transfer Hook and Permanent Delegate from issuance, auto-validating all transfers."
+      },
+      "2": {
+        "title": "KYC Registration",
+        "titleEn": "KYC Registration",
+        "scenario": "An investor completes identity verification and registers in the Identity Registry.",
+        "point": "Standard Token has no KYC system / STO enables on-chain KYC via Solana Program"
+      },
+      "3": {
+        "title": "Token Transfer",
+        "titleEn": "Token Transfer",
+        "scenario": "A KYC-verified investor transfers tokens to another verified user.",
+        "point": "Standard Token transfers without verification / STO Transfer Hook validates KYC before approval"
+      },
+      "4": {
+        "title": "Asset Freeze",
+        "titleEn": "Asset Freeze",
+        "scenario": "Suspicious activity detected. Immediate action needed to prevent further damage.",
+        "point": "Standard Token cannot freeze → assets at risk / STO instantly freezes via Permanent Delegate"
+      },
+      "5": {
+        "title": "Asset Recovery",
+        "titleEn": "Asset Recovery",
+        "scenario": "An investor passed away. Court orders asset transfer to heir.",
+        "point": "Standard Token locked forever without private key / STO enables legal forced transfer"
+      },
+      "6": {
+        "title": "Emergency Pause",
+        "titleEn": "Emergency Pause",
+        "scenario": "Hack detected! All transfers must stop to prevent further damage.",
+        "point": "Standard Token cannot respond → hacker drains funds / STO pauses all transfers instantly"
+      },
+      "7": {
+        "title": "Lock-up Period",
+        "titleEn": "Lock-up Period",
+        "scenario": "Early investor tries to sell tokens during 6-month lock-up period.",
+        "point": "Standard Token cannot enforce lock-up → dumping possible / STO compliance auto-blocks"
+      },
+      "8": {
+        "title": "Document Attachment",
+        "titleEn": "Document Attachment",
+        "scenario": "Investor requests prospectus and original legal contracts.",
+        "point": "Standard Token cannot link documents / STO enables on-chain document attachment with hash verification"
+      },
+      "9": {
+        "title": "Interest & Dividend",
+        "titleEn": "Interest & Dividend",
+        "scenario": "5% annual dividend must be distributed to token holders.",
+        "point": "Standard Token has no yield mechanism / STO calculates automatically via on-chain interest rate"
+      },
+      "10": {
+        "title": "Time-Lock Safety",
+        "titleEn": "Time-Lock Safety",
+        "scenario": "A $1M transfer was mistakenly requested. Can it be cancelled?",
+        "point": "Standard Token executes instantly, no cancel / STO timelock allows cancellation before execution"
+      },
+      "11": {
+        "title": "Multi-Sig Governance",
+        "titleEn": "Multi-Sig Governance",
+        "scenario": "Large token transfer over $1M needed. Should a single admin execute it?",
+        "point": "Standard Token single owner control → internal risk / STO multi-sig approval strengthens governance"
+      }
+    },
+    "features": {
+      "kyc": "KYC",
+      "transfer": "Transfer",
+      "freeze": "Freeze",
+      "recovery": "Recovery",
+      "pause": "Pause",
+      "lockup": "Lock-up",
+      "document": "Document",
+      "interest": "Interest",
+      "timelock": "Timelock",
+      "multisig": "Multisig"
+    },
+    "connect_wallet_title": "Connect Your Wallet",
+    "connect_wallet_desc": "Please connect your wallet to run the demo.",
+    "connect_wallet": "Connect Wallet",
+    "reset": "Reset",
+    "run_step": "Run Step",
+    "executing": "Executing...",
+    "demo_complete": "Demo Complete!",
+    "demo_complete_desc": "You've completed all steps. Did you see the difference between Security Token and regular token?",
+    "regular_token": "Regular Token (SPL)",
+    "no_restrictions": "No restrictions",
+    "with_compliance": "With compliance",
+    "you": "You",
+    "receiver": "Receiver",
+    "waiting": "Waiting",
+    "blocked": "Blocked",
+    "transfer_success_no_check": "Transfer succeeded without verification",
+    "transfer_blocked_frozen": "Transfer blocked - Account frozen",
+    "investor": "Investor",
+    "kyc_provider": "KYC Provider",
+    "verified": "Verified",
+    "rule_kyc": "KYC Verification Check",
+    "rule_holder": "Holder Registration Check",
+    "rule_lockup": "Lock-up Period Check",
+    "account_activated": "Account Activated!",
+    "fraudster": "Fraudster",
+    "cannot_freeze": "Cannot Freeze",
+    "freezing": "Freezing...",
+    "frozen_success": "Frozen Successfully",
+    "tx_log": "Transaction Log",
+    "no_tx_yet": "No transactions yet.",
+    "legend": "Legend",
+    "steps": {
+      "mint": {
+        "title": "Mint Tokens",
+        "subtitle": "Create both Regular and Security Tokens"
+      },
+      "transfer": {
+        "title": "Transfer Attempt",
+        "subtitle": "When a non-KYC user tries to transfer tokens"
+      },
+      "kyc": {
+        "title": "Identity Verification (KYC)",
+        "subtitle": "Why it's needed and how to get verified"
+      },
+      "compliance": {
+        "title": "Compliance Setup",
+        "subtitle": "Register holder and activate account"
+      },
+      "freeze": {
+        "title": "Asset Freeze",
+        "subtitle": "Response to fraudulent activity"
+      }
+    },
+    "transfer": {
+      "scenario_title": "Scenario: Non-KYC User Transfer Attempt",
+      "scenario_desc": "A user without identity verification (KYC) tries to transfer tokens to another wallet. Compare how regular tokens and Security Tokens respond.",
+      "regular_token": "Regular Token (SPL)",
+      "regular_desc": "Transfer without verification",
+      "security_token": "Security Token (STO)",
+      "security_desc": "Transfer Hook verification",
+      "waiting": "Waiting",
+      "transfer_success": "Transfer Success",
+      "transfer_blocked": "Transfer Blocked",
+      "result_waiting": "Results will display when transfer is attempted.",
+      "result_regular": "❌ Transferred without any verification. Unverified users can freely move tokens.",
+      "result_security": "✅ Transfer Hook detected no KYC → Transfer automatically rejected. Compliant!",
+      "checking": "Verifying...",
+      "no_kyc": "No KYC!",
+      "blocked": "Blocked",
+      "success": "Success",
+      "key_difference": "Key Difference",
+      "regular_key": "Regular Token:",
+      "regular_key_desc": " No way for regulators to track or block transactions",
+      "security_key": "Security Token:",
+      "security_key_desc": " All transfers verified on-chain in real-time"
+    },
+    "kyc": {
+      "why_title": "Why is KYC Required?",
+      "why_desc": "Security Tokens are subject to the same regulations as traditional securities. To comply with Anti-Money Laundering (AML) and Counter-Terrorism Financing (CFT) laws, all investor identities must be verified.",
+      "process_title": "KYC Verification Process",
+      "step1": "Investor",
+      "step1_desc": "Submit identity info",
+      "step2": "KYC Provider",
+      "step2_desc": "Verify identity",
+      "step3": "On-chain Record",
+      "step3_desc": "Issue Claim",
+      "step4": "Verified",
+      "step4_desc": "Ready to trade!",
+      "claim_structure": "On-chain Claim Structure",
+      "trusted_issuer": "Trusted Issuer",
+      "issuer_point1": "Authorized KYC provider designated by token issuer",
+      "issuer_point2": "Only this provider can issue valid Claims",
+      "issuer_point3": "No re-verification needed until expiry",
+      "key_point": "Key Point",
+      "key_point_desc": "KYC data is stored off-chain, while the blockchain only records a proof (Claim) that ",
+      "key_point_highlight": "\"this wallet is verified\"",
+      "key_point_desc2": ". This achieves both privacy protection and regulatory compliance."
+    },
+    "compliance": {
+      "title": "Program-Based Compliance",
+      "desc": "All transfers are automatically verified by smart contracts (Solana Programs). Regulations are enforced 24/7 in real-time without human intervention.",
+      "flow_title": "Transfer Hook Verification Flow",
+      "transfer_request": "Transfer Request",
+      "rule1": "KYC Verification",
+      "rule1_desc": "Investor identity confirmed",
+      "rule2": "Investor Limit",
+      "rule2_desc": "Max holder count not exceeded",
+      "rule3": "Lock-up Period",
+      "rule3_desc": "Transfer restriction period passed",
+      "rule4": "Jurisdiction",
+      "rule4_desc": "Allowed country/region",
+      "all_passed": "All checks passed → Transfer approved",
+      "manual_title": "Traditional Method (Manual)",
+      "manual1": "Manual review by brokerage staff",
+      "manual2": "Only during business hours",
+      "manual3": "Human error possible",
+      "manual4": "Processing time: hours to days",
+      "auto_title": "STO Method (Automated)",
+      "auto1": "Instant verification by smart contract",
+      "auto2": "24/7/365 automated processing",
+      "auto3": "Code-based - no errors",
+      "auto4": "Processing time: seconds"
+    },
+    "freeze": {
+      "scenario_title": "Scenario: Fraud Detected",
+      "scenario_desc": "One investor has committed fraud. Regulators need to freeze their assets to prevent further damage.",
+      "regular_token": "Regular Token (SPL)",
+      "regular_desc": "No freeze capability",
+      "security_token": "Security Token (STO)",
+      "security_desc": "Can freeze assets",
+      "fraudster": "Fraudster",
+      "tokens_held": "tokens held",
+      "fraud_detected": "Fraud Detected!",
+      "freeze_impossible": "Cannot Freeze",
+      "freeze_attempt": "Regulator attempts to freeze but...",
+      "regular_result": "❌ Regular tokens have no freeze function. The fraudster can freely move tokens away.",
+      "escape": "Escape",
+      "anonymous_wallet": "Anonymous",
+      "freezing": "Freezing...",
+      "freeze_complete": "Freeze Complete",
+      "freeze_action": "Admin executing freeze command...",
+      "freeze_process": "Freezing account via Permanent Delegate...",
+      "security_result": "✅ Fraudster's account is frozen. No transfers possible. Assets are protected.",
+      "blocked": "Blocked",
+      "anywhere": "Anywhere",
+      "tech_title": "Technical Implementation: Permanent Delegate",
+      "tech_desc": "Using SPL Token-2022's PermanentDelegate extension, the token issuer (or designated regulator) has authority to freeze accounts or force transfers at any time.",
+      "forced_transfer_title": "Additional Feature: Forced Transfer",
+      "forced_transfer_desc": "In cases of lost wallets, death, or court orders, administrators can forcibly recover tokens or transfer them to another wallet. Impossible with regular tokens."
+    },
+    "compliant": {
+      "title": "Compliant Transfer",
+      "desc": "A normal token transfer between verified investors who have passed all checks. Security Tokens can be freely traded when compliant.",
+      "process_title": "Transfer Approval Process",
+      "sender": "Sender",
+      "receiver": "Receiver",
+      "kyc_complete": "KYC Complete",
+      "check_kyc": "KYC Check",
+      "check_compliance": "Compliance",
+      "check_holder": "Holder Registry",
+      "transfer_success": "Transfer Success! Fully Compliant",
+      "summary_title": "Summary: Regular Token vs Security Token",
+      "feature": "Feature",
+      "regular_token": "Regular Token",
+      "feature1": "Identity Verification (KYC)",
+      "feature2": "Transfer Validation",
+      "feature3": "Compliance Rules",
+      "feature4": "Asset Freeze",
+      "feature5": "Forced Transfer",
+      "feature6": "Regulatory Compliance",
+      "cta_title": "Enjoy blockchain benefits while staying compliant",
+      "cta_desc": "SolSTO combines traditional finance regulatory requirements with blockchain efficiency. Experience 24/7 automated compliance, instant settlement, and global liquidity."
+    }
+  }
+}

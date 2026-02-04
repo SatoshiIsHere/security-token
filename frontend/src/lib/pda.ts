@@ -1,6 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
 import { PROGRAM_IDS, SEEDS } from "./constants";
-import { BN } from "@coral-xyz/anchor";
 
 export function getIdentityRegistryPDA(tokenMint: PublicKey): [PublicKey, number] {
   return PublicKey.findProgramAddressSync(
